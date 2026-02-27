@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DeepGuard AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div id="particles-js"></div>
+
+<div class="toggle-container">
+    <label class="switch">
+        <input type="checkbox" id="themeToggle">
+        <span class="slider"></span>
+    </label>
+</div>
+
+<div class="card">
+
+    <div class="logo">
+        <img src="{{ url_for('static', filename='logo.png') }}" width="110">
+    </div>
+
+    <h1>Deepfake Image Detector</h1>
+
+    <form method="POST" enctype="multipart/form-data" id="uploadForm">
+
+        <label class="upload-box">
+            Click or Drag Image Here
+            <input type="file" name="file" id="fileInput" required>
+        </label>
+
+        <div class="image-preview" id="imagePreview"></div>
+
+        <button type="submit">Analyze with AI</button>
+        <div id="loading">Scanning Image...</div>
+
+    </form>
+
+    {% if result %}
+        <div id="resultBox" 
+             class="result {% if result == 'Real Image' %}real{% else %}fake{% endif %}"
+             data-result="{{ result }}">
+            {{ result }}
+            <div>Confidence: {{ confidence }}%</div>
+        </div>
+    {% endif %}
+
+</div>
+
+<footer>
+    © 2026 DeepGuard AI
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+<script>
+particlesJS("particles-js", {
+  particles: {
+    number: { value: 60 },
+    size: { value: 3 },
+    move: { speed: 1 },
+    line_linked: { enable: true },
+    color: { value: "#06b6d4" }
+  }
+});
+</script>
+
+<script>
+// Loading animation
+document.getElementById("uploadForm").addEventListener("submit", function() {
+    document.getElementById("loading").style.display = "block";
+});
+
+// Image preview
+document.getElementById("fileInput").addEventListener("change", function(event) {
+    const preview = document.getElementById("imagePreview");
+    preview.innerHTML = "";
+    const file = event.target.files[0];
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+        const img = document.createElement("img");
+        img.src = e.target.result;
+        preview.appendChild(img);
+    };
+
+    reader.readAsDataURL(file);
+});
+
+// Theme toggle
+const toggle = document.getElementById("themeToggle");
+toggle.addEventListener("change", function() {
+    document.body.classList.toggle("light-mode");
+});
+
+// 🔊 SOUND FIX
+window.addEventListener("load", function() {
+    const resultBox = document.getElementById("resultBox");
+    if (resultBox) {
+        const result = resultBox.getAttribute("data-result");
+        let audio;
+
+        if (result === "Real Image") {
+            audio = new Audio("/static/success.mp3");
+        } else {
+            audio = new Audio("/static/alert.mp3");
+        }
+
+        audio.play().catch(error => {
+            console.log("Autoplay blocked:", error);
+        });
+    }
+});
+</script>
+
+</body>
+</html>
